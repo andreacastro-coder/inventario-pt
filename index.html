@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0846CD">
+<title>Inventario PT · Celular</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{color-scheme:light;--marca:#0846CD;--fondo:#F3F5FA;--sup:#FFFFFF;--tinta:#16203A;--suave:#5B6478;--linea:#DCE1EC;--ok:#1E8E4E;--err:#C62828;--pend:#B7791F}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--fondo:#0F1526;--sup:#18203A;--tinta:#E8ECF6;--suave:#A3ACC2;--linea:#2A3454}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Poppins,"Century Gothic",system-ui,sans-serif;background:var(--fondo);color:var(--tinta);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:20;background:var(--marca);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;align-items:center;gap:8px}
+header h1{font-size:.98rem;font-weight:600;margin:0;flex:1;line-height:1.2}
+header small{display:flex;align-items:center;gap:6px;font-weight:400;font-size:.72rem;opacity:.9}
+.dot{width:9px;height:9px;border-radius:50%;background:#9aa3b5}.dot.ok{background:#3DDC84}.dot.lento{background:#FFC53D}.dot.off{background:#FF5A5A}
+.hbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:.76rem}
+main{max-width:600px;margin:0 auto;padding:12px}
+label.lbl{font-size:.8rem;color:var(--suave);display:block;margin:10px 0 4px}
+input:not([type=checkbox]),select{font:inherit;color:var(--tinta);background:var(--sup);border:1.5px solid var(--linea);border-radius:10px;padding:11px 12px;width:100%}
+input:disabled{opacity:.5}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--marca) 45%,transparent);outline-offset:1px}
+.fila{display:flex;gap:8px;align-items:end}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 14px;background:var(--marca);color:#fff;white-space:nowrap}
+.btn.sec{background:var(--sup);color:var(--marca);border:1.5px solid var(--marca)}
+.btn:disabled{opacity:.5}
+.ubi{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-top:10px}
+.ubi .fila label{display:flex;align-items:center;gap:6px;font-size:.85rem;padding-bottom:11px;white-space:nowrap}
+.ubi input[type=checkbox]{width:22px;height:22px;accent-color:var(--marca)}
+#reader{width:100%;border-radius:12px;overflow:hidden;background:#000;margin:10px 0}
+.cam-off{border:2px dashed var(--linea);border-radius:12px;padding:18px;text-align:center;color:var(--suave);margin:10px 0;font-size:.9rem}
+/* Protagonista: confirmación grande del último escaneo */
+#ultimo{border-radius:14px;padding:14px 16px;margin:10px 0;background:var(--sup);border:1.5px dashed var(--linea);color:var(--suave);text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+#ultimo.si{background:var(--ok);border-color:var(--ok);color:#fff}
+#ultimo.no{background:var(--pend);border-color:var(--pend);color:#fff}
+#ultimo b{font-size:1.3rem;letter-spacing:.02em}
+#ultimo span{font-size:.8rem;opacity:.95}
+.cont{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
+.cont h2{font-size:.95rem;margin:0}
+.cnt{font-weight:700;color:var(--marca)}
+.lst{background:var(--sup);border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+.it{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--linea)}
+.it:last-child{border-bottom:0}
+.it .n{font-size:.75rem;color:var(--suave);text-align:right}
+.it .s{font-weight:600;font-size:.92rem}
+.it .u{font-size:.74rem;color:var(--suave)}
+.it input{margin-top:4px;padding:6px 9px;font-size:.82rem}
+.del{background:none;border:0;color:var(--suave);font-size:1.4rem;padding:0 6px}
+.modo-ubi{background:var(--marca);color:#fff;border-radius:10px;padding:9px 12px;font-size:.85rem;font-weight:500;margin-top:8px;text-align:center}
+.eqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.eqs button{font:inherit;font-weight:600;padding:16px 8px;border-radius:10px;border:2px solid var(--linea);background:var(--sup);color:var(--tinta)}
+.eqs button[aria-pressed="true"]{border-color:var(--marca);background:var(--marca);color:#fff}
+.vacio{color:var(--suave);font-size:.85rem;padding:12px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sup);border-top:1px solid var(--linea);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.barra .btn{width:100%;max-width:600px;display:block;margin:0 auto;padding:14px;font-size:1rem}
+.mio{font-size:.8rem;color:var(--suave);margin:4px 2px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:40;max-width:576px;margin:0 auto;padding:12px 14px;border-radius:10px;color:#fff;font-size:.88rem;font-weight:500;display:none}
+#toast.ok{background:var(--ok)}#toast.err{background:var(--err)}#toast.warn{background:var(--pend)}
+dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,420px);background:var(--sup);color:var(--tinta)}
+dialog::backdrop{background:rgba(10,15,30,.55)}
+dialog h2{margin:0 0 6px;font-size:1.05rem}
+.aviso{background:var(--err);color:#fff;border-radius:10px;padding:12px;font-size:.85rem;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Inventario PT · Celular<small><span class="dot" id="dot"></span><span id="sync">Revisando señal…</span></small></h1>
+  <button class="hbtn" id="btnPing" type="button">Probar señal</button>
+  <button class="hbtn" id="btnYo" type="button">Equipo</button>
+</header>
+
+<main>
+  <div class="aviso" id="avisoCfg" hidden>Falta pegar la URL del Apps Script en el código (SCRIPT_URL).</div>
+  <div class="mio" id="mio"></div>
+
+  <div class="ubi">
+    <div class="fila">
+      <div style="flex:1">
+        <label class="lbl" for="ubicacion" style="margin-top:0">Ubicación (zona / rack)</label>
+        <input id="ubicacion" placeholder="Ej. RACK 15 ESTANTE 3-A" autocapitalize="characters">
+      </div>
+      <button class="btn sec" id="btnUbi" type="button" style="padding:11px 12px">Escanear</button>
+      <label><input type="checkbox" id="fijar"> Fijar</label>
+    </div>
+    <div class="modo-ubi" id="modoUbi" hidden>Apunta la cámara al QR de la ubicación</div>
+  </div>
+
+  <div class="fila" style="margin-top:10px">
+    <button class="btn sec" id="btnCam" type="button" style="flex:1">Abrir cámara</button>
+    <button class="btn sec" id="btnLuz" type="button" hidden>Linterna</button>
+  </div>
+  <div id="reader"></div>
+  <div class="cam-off" id="camOff">Abre la cámara y apunta al código de barras o QR de la serie. Acerca el celular hasta que el código llene el recuadro.</div>
+
+  <label class="lbl" for="manual">¿No lee? Escribe la serie</label>
+  <div class="fila">
+    <input id="manual" autocomplete="off" autocapitalize="characters" placeholder="Ej. 5101-051224351">
+    <button class="btn" id="btnManual" type="button">Agregar</button>
+  </div>
+
+  <div id="ultimo">Aquí confirmas cada serie registrada.</div>
+
+  <div class="cont"><h2>Lote actual</h2><span class="cnt" id="cnt">0 / 30</span></div>
+  <div class="lst" id="lote"></div>
+</main>
+
+<div class="barra"><button class="btn" id="btnGuardar" type="button" disabled>Guardar lote</button></div>
+<div id="toast" role="status"></div>
+
+<dialog id="dlgYo">
+  <h2>¿Quién escanea?</h2>
+  <label class="lbl">Equipo</label>
+  <div class="eqs" id="eqs"></div>
+  <label class="lbl" for="inNombre">Tu nombre</label>
+  <input id="inNombre" placeholder="Nombre" autocomplete="name">
+  <div style="margin-top:14px"><button class="btn" id="okYo" type="button" style="width:100%">Empezar</button></div>
+</dialog>
+
+<script>
+/* ===== CONFIGURACIÓN: pega aquí la URL del Web App (termina en /exec) ===== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw5J0KFnW6vgZa0M0DFXDJYDIXEy-ndEvIKysTi2lnVtooP_OELBzlsHkBTGugpCFjOBw/exec';
+const MAX_LOTE = 30;
+const EQUIPOS_FIJOS = ['EQUIPO 4', 'EQUIPO 5'];   // equipos de celular predefinidos
+
+let modoLectura = 'serie', luz = false, eqSel = '';
+let LOTE = [], equipo = '', nombre = '', fijar = false, EQUIPOS = [], RESUMEN = {};
+let ultimo = {k:'', t:0}, qr = null, camOn = false, ocupado = false, audioCtx = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+const urlOk = () => SCRIPT_URL.startsWith('https://');
+
+/* "5101-051224351" -> "51224351" */
+function norm(v){
+  let s = String(v ?? '').trim().toUpperCase();
+  if(!s) return '';
+  const p = s.split(/[\s\-_\/]+/).filter(Boolean);
+  s = p.length ? p[p.length-1] : '';
+  return s.replace(/^0+(?=.)/, '');
+}
+
+let tT;
+function toast(m, t='ok'){ const e = $('#toast'); e.textContent = m; e.className = t; e.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => e.style.display = 'none', t === 'err' ? 6000 : 3000); }
+function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+function beep(ok){
+  try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = ok ? 880 : 300; g.gain.value = .15; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (ok ? .1 : .3)); }catch(e){}
+  vib(ok ? 50 : [120,80,120]);
+}
+function senal(t, x){ $('#dot').className = 'dot ' + t; $('#sync').textContent = x; }
+async function probarSenal(){
+  if(!navigator.onLine){ senal('off','Sin internet'); return; }
+  if(!urlOk()) return;
+  const t0 = performance.now();
+  try{ const j = await (await fetch(SCRIPT_URL + '?action=ping&t=' + Date.now())).json(); if(!j.ok) throw 0;
+    const s = (performance.now() - t0) / 1000;
+    senal(s < 2.5 ? 'ok' : 'lento', s < 2.5 ? `Señal buena (${s.toFixed(1)} s)` : `Señal lenta (${s.toFixed(1)} s)`);
+  }catch(e){ senal('off','Sin conexión con el Sheet'); }
+}
+
+async function cargarEquipos(){
+  if(!urlOk()){ $('#avisoCfg').hidden = false; return; }
+  try{
+    const j = await (await fetch(SCRIPT_URL + '?action=equipos&t=' + Date.now())).json();
+    if(!j.ok) throw new Error(j.error);
+    RESUMEN = j.resumen || {};
+    pintarMio();
+  }catch(e){ toast('No se pudieron cargar los equipos. Revisa la señal.', 'err'); }
+}
+function pintarMio(){ $('#mio').textContent = equipo ? `${equipo} · ${nombre} · llevan ${RESUMEN[equipo] || 0} series guardadas` : ''; }
+
+function agregar(raw, metodo){
+  const k = norm(raw); if(!k) return;
+  const now = Date.now();
+  if(k === ultimo.k && now - ultimo.t < 2500) return;
+  ultimo = {k, t:now};
+  const ubi = $('#ubicacion').value.trim();
+  if(!ubi){ toast('Escribe la ubicación antes de escanear.', 'warn'); beep(false); $('#ubicacion').focus(); return; }
+  if(LOTE.some(x => x.k === k)){ toast(`${k} ya está en este lote.`, 'warn'); beep(false); return; }
+  if(LOTE.length >= MAX_LOTE){ toast('Lote lleno (30). Guarda para seguir.', 'warn'); beep(false); return; }
+  LOTE.unshift({k, lectura:String(raw).trim(), ubicacion:ubi, metodo, obs:''});
+  if(!fijar) $('#ubicacion').value = '';
+  guardarLocal(); beep(true);
+  const u = $('#ultimo'); u.className = 'si'; u.innerHTML = `<b>${esc(k)}</b><span>Registrada en el lote · ${esc(ubi)}</span>`;
+  pintarLote();
+}
+
+function pintarLote(){
+  $('#cnt').textContent = `${LOTE.length} / ${MAX_LOTE}`;
+  const b = $('#btnGuardar'); b.disabled = !LOTE.length || ocupado;
+  b.textContent = ocupado ? 'Guardando…' : (LOTE.length ? `Guardar lote (${LOTE.length})` : 'Guardar lote');
+  $('#lote').innerHTML = LOTE.length ? LOTE.map((it,i) => `<div class="it">
+      <div class="n">${LOTE.length - i}</div>
+      <div><div class="s">${esc(it.k)}</div><div class="u">${esc(it.ubicacion)}${it.metodo === 'MANUAL' ? ' · a mano' : ''}</div>
+      <input placeholder="Observaciones (opcional)" value="${esc(it.obs)}" data-o="${i}"></div>
+      <button class="del" type="button" data-d="${i}" aria-label="Quitar ${esc(it.k)}">×</button></div>`).join('')
+    : '<div class="vacio">Escanea la primera serie.</div>';
+}
+function guardarLocal(){ ls('lotePT', JSON.stringify(LOTE)); }
+
+async function guardar(){
+  if(!LOTE.length || ocupado) return;
+  if(!equipo){ $('#dlgYo').showModal(); return; }
+  ocupado = true; pintarLote();
+  try{
+    const r = await fetch(SCRIPT_URL, {method:'POST', body: JSON.stringify({action:'guardar', usuario:nombre, equipo,
+      items: LOTE.slice().reverse().map(x => ({lectura:x.lectura, ubicacion:x.ubicacion, metodo:x.metodo, obs:x.obs}))})});
+    const j = await r.json(); if(!j.ok) throw new Error(j.error);
+    RESUMEN = j.resumen || RESUMEN;
+    LOTE = []; guardarLocal(); pintarMio();
+    $('#ultimo').className = ''; $('#ultimo').textContent = 'Aquí confirmas cada serie registrada.';
+    toast(`Guardadas ${j.guardados} series.` + (j.duplicados ? ` ${j.duplicados} ya estaban registradas antes.` : ''), j.duplicados ? 'warn' : 'ok');
+  }catch(e){ toast('No se guardó. El lote sigue en pantalla. ' + e.message, 'err'); }
+  finally{ ocupado = false; pintarLote(); }
+}
+
+async function toggleCam(){
+  const b = $('#btnCam');
+  if(camOn){ try{ await qr.stop(); }catch(e){} camOn = false; luz = false; b.textContent = 'Abrir cámara'; $('#camOff').hidden = false; $('#btnLuz').hidden = true; return; }
+  try{
+    if(!qr){
+      const F = window.Html5QrcodeSupportedFormats || {};
+      const formatos = ['QR_CODE','CODE_128','CODE_39','CODE_93','EAN_13','EAN_8','UPC_A','UPC_E','ITF','CODABAR','DATA_MATRIX'].map(n => F[n]).filter(v => v !== undefined);
+      qr = new Html5Qrcode('reader', { formatsToSupport: formatos.length ? formatos : undefined, verbose:false,
+                                       experimentalFeatures:{ useBarCodeDetectorIfSupported:true } });
+    }
+    // Recuadro ancho y bajo: los códigos de barras se leen mejor así
+    await qr.start({facingMode:'environment'},
+      {fps:15, qrbox:(w,h) => ({ width: Math.floor(w*0.9), height: Math.floor(Math.min(h, w)*0.5) })},
+      t => leido(t), () => {});
+    camOn = true; b.textContent = 'Cerrar cámara'; $('#camOff').hidden = true;
+    try{ const cap = qr.getRunningTrackCapabilities ? qr.getRunningTrackCapabilities() : {}; $('#btnLuz').hidden = !cap.torch; }catch(e){}
+  }catch(e){ toast('No se pudo abrir la cámara. Da permiso de cámara. ' + e, 'err'); }
+}
+
+/* Eventos */
+$('#btnCam').onclick = toggleCam;
+$('#btnManual').onclick = () => { const v = $('#manual').value; if(v.trim()){ ultimo = {k:'',t:0}; agregar(v, 'MANUAL'); $('#manual').value = ''; } };
+$('#manual').addEventListener('keydown', e => { if(e.key === 'Enter') $('#btnManual').click(); });
+$('#fijar').onchange = e => { fijar = e.target.checked; ls('fijarPT', fijar ? '1' : '0'); };
+$('#ubicacion').addEventListener('input', e => { if(fijar) ls('ubiPT', e.target.value); });
+$('#lote').addEventListener('input', e => { const i = e.target.dataset.o; if(i !== undefined){ LOTE[i].obs = e.target.value; guardarLocal(); } });
+$('#lote').addEventListener('click', e => { const i = e.target.dataset.d; if(i !== undefined){ LOTE.splice(+i, 1); guardarLocal(); pintarLote(); } });
+$('#btnGuardar').onclick = guardar;
+$('#btnPing').onclick = probarSenal;
+/* Lectura de cámara: va a la ubicación o al lote según el modo */
+function leido(t){
+  if(modoLectura === 'ubi'){
+    const u = String(t).trim(); if(!u) return;
+    $('#ubicacion').value = u; fijar = true; $('#fijar').checked = true; ls('fijarPT','1'); ls('ubiPT', u);
+    modoLectura = 'serie'; $('#modoUbi').hidden = true; ultimo = {k:'', t:Date.now()};
+    beep(true); const e = $('#ultimo'); e.className = 'si'; e.innerHTML = `<b>${esc(u)}</b><span>Ubicación fijada. Ya puedes escanear series.</span>`;
+    return;
+  }
+  agregar(t, 'CAMARA');
+}
+$('#btnUbi').onclick = async () => {
+  modoLectura = modoLectura === 'ubi' ? 'serie' : 'ubi';
+  $('#modoUbi').hidden = modoLectura !== 'ubi';
+  if(modoLectura === 'ubi' && !camOn) await toggleCam();
+};
+$('#btnLuz').onclick = async () => {
+  try{ luz = !luz; await qr.applyVideoConstraints({ advanced:[{ torch: luz }] }); $('#btnLuz').textContent = luz ? 'Apagar luz' : 'Linterna'; }
+  catch(e){ toast('Este celular no permite encender la linterna desde la app.', 'warn'); }
+};
+function pintarEquipos(){ $('#eqs').innerHTML = EQUIPOS_FIJOS.map(e => `<button type="button" data-eq="${esc(e)}" aria-pressed="${e === eqSel}">${esc(e)}</button>`).join(''); }
+$('#eqs').addEventListener('click', e => { const v = e.target.dataset.eq; if(v){ eqSel = v; pintarEquipos(); } });
+$('#btnYo').onclick = () => { $('#inNombre').value = nombre; eqSel = equipo; pintarEquipos(); $('#dlgYo').showModal(); };
+$('#okYo').onclick = () => {
+  const e = eqSel, n = $('#inNombre').value.trim();
+  if(!e){ toast('Elige tu equipo.', 'warn'); return; }
+  if(!n){ $('#inNombre').focus(); return; }
+  equipo = e; nombre = n; ls('equipoPT', e); ls('nombrePT', n);
+  $('#btnYo').textContent = e; $('#dlgYo').close(); pintarMio();
+};
+window.addEventListener('offline', () => senal('off','Sin internet'));
+window.addEventListener('online', probarSenal);
+
+/* Arranque */
+(function(){
+  equipo = ls('equipoPT') || ''; nombre = ls('nombrePT') || '';
+  fijar = ls('fijarPT') === '1'; $('#fijar').checked = fijar;
+  if(fijar) $('#ubicacion').value = ls('ubiPT') || '';
+  if(equipo) $('#btnYo').textContent = equipo;
+  try{ LOTE = JSON.parse(ls('lotePT') || '[]') || []; }catch(e){ LOTE = []; }
+  pintarLote();
+  if(LOTE.length) toast(`Recuperé un lote sin guardar de ${LOTE.length} series.`, 'warn');
+  if(!EQUIPOS_FIJOS.includes(equipo)) equipo = '';
+  eqSel = equipo; pintarEquipos();
+  if(!equipo || !nombre) $('#dlgYo').showModal();
+  cargarEquipos();
+  probarSenal();
+})();
+</script>
+</body>
+</html>
